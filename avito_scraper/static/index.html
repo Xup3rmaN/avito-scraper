@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта Авито</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23252526'/%3E%3Ccircle cx='5' cy='10' r='2' fill='%234aa8f0'/%3E%3Ccircle cx='10' cy='6' r='2.6' fill='%234aa8f0'/%3E%3Ccircle cx='12' cy='11' r='1.4' fill='%2368b8f4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- Рельс: какую панель показать слева -->
+  <nav class="rail">
+    <button class="rail-btn active" data-pane="searches" title="Поиски">
+      <svg viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>
+    </button>
+    <button class="rail-btn" data-pane="filters" title="Фильтры карты">
+      <svg viewBox="0 0 20 20"><path d="M3 4h14l-5.5 6.5V16l-3 1.5v-7z"/></svg>
+    </button>
+    <div class="rail-gap"></div>
+    <button class="rail-btn" id="theme" title="Светлая / тёмная тема">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/><path d="M10 4a6 6 0 0 1 0 12z" class="fill"/></svg>
+    </button>
+  </nav>
+
+  <!-- Левая панель -->
+  <aside class="pane">
+    <section class="pane-view" id="pane-searches">
+      <header class="pane-head">
+        <h1>Поиски</h1>
+        <button class="icon" id="rescan-all" title="Собрать все поиски сейчас">↻</button>
+      </header>
+      <input id="search-filter" class="pane-input" placeholder="поиск по поискам">
+      <div id="searches" class="cards"></div>
+    </section>
+
+    <section class="pane-view" id="pane-filters" hidden>
+      <header class="pane-head"><h1>Фильтры карты</h1></header>
+      <p class="pane-note">Скрывают точки, не трогая собранное. Правила самого поиска задаются при его создании или в config.toml.</p>
+
+      <div class="field">
+        <span>Время по горизонтали</span>
+        <select id="x-mode">
+          <option value="bumped">последнее поднятие</option>
+          <option value="created">публикация</option>
+        </select>
+      </div>
+      <div class="field">
+        <span>Не старше</span>
+        <select id="max-age">
+          <option value="0">без ограничения</option>
+          <option value="1">1 час</option>
+          <option value="6">6 часов</option>
+          <option value="24">сутки</option>
+          <option value="72">3 дня</option>
+          <option value="168">неделя</option>
+          <option value="720">месяц</option>
+        </select>
+      </div>
+      <label class="toggle"><input type="checkbox" id="hide-bumped"><span>Без поднятых</span></label>
+      <label class="toggle"><input type="checkbox" id="private-only"><span>Только частники</span></label>
+      <label class="toggle"><input type="checkbox" id="hide-promoted"><span>Без продвинутых</span></label>
+      <label class="toggle"><input type="checkbox" id="show-rejected"><span>Показать отсеянные поиском</span></label>
+      <label class="toggle"><input type="checkbox" id="zone" checked><span>Зона выгоды</span></label>
+      <div class="pane-sub">Шкалы</div>
+      <label class="toggle"><input type="checkbox" id="log-x" checked><span>Логарифмическое время</span></label>
+      <label class="toggle"><input type="checkbox" id="log-y" checked><span>Логарифмическая цена</span></label>
+    </section>
+  </aside>
+
+  <!-- Карта -->
+  <main class="stage">
+    <form id="search-form" class="search-card" autocomplete="off">
+      <div class="search-row">
+        <input id="q" placeholder="что ищем на Авито" required>
+        <button type="submit" class="icon" title="Найти">
+          <svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+        </button>
+        <span class="sep"></span>
+        <button type="button" class="icon" id="more" title="Регион, цена, слова">
+          <svg viewBox="0 0 20 20"><path d="M3 4h14l-5.5 6.5V16l-3 1.5v-7z"/></svg>
+          <i class="dot" id="more-dot" hidden></i>
+        </button>
+      </div>
+      <div class="search-more" id="search-more" hidden>
+        <label>регион <input id="region" value="rossiya" title="Как в адресе Авито: rossiya"></label>
+        <label>цена от <input id="pmin" inputmode="numeric"></label>
+        <label>до <input id="pmax" inputmode="numeric"></label>
+        <label class="wide">обязательно в заголовке <input id="include" placeholder="через запятую"></label>
+        <label class="wide">исключить из заголовка <input id="exclude" placeholder="чехол, стекло"></label>
+        <p class="hint-line">Можно вставить ссылку на выдачу Авито — со всеми её фильтрами.</p>
+      </div>
+    </form>
+
+    <div class="legend">
+      <select id="metric" class="bare">
+        <option value="deal">Цена к медиане</option>
+        <option value="drop">Снижение цены</option>
+        <option value="rating">Рейтинг продавца</option>
+        <option value="reviews">Отзывов у продавца</option>
+        <option value="bumps">Поднятий</option>
+      </select>
+      <div class="strip"><span id="legend-lo"></span><i id="legend-bar"></i><span id="legend-hi"></span></div>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div class="map-wrap" id="map-wrap">
+      <canvas id="map"></canvas>
+      <div id="card" class="card" hidden></div>
+      <div id="empty" class="empty" hidden></div>
+    </div>
+
+    <button id="reset" class="reset" title="Показать всё (0)">Сбросить вид</button>
+  </main>
+
+  <!-- Правая панель -->
+  <aside class="side">
+    <header class="side-head">
+      <div>
+        <div id="table-title" class="side-title">Объявления</div>
+        <div id="stats" class="stats"></div>
+      </div>
+      <button id="clear-pick" class="link" hidden>сбросить</button>
+    </header>
+    <div id="table" class="table"></div>
+    <footer class="side-foot">колесо — приблизить · тянуть — двигать · правой кнопкой — рамка · двойной щелчок — открыть</footer>
+  </aside>
+</div>
+
+<script src="/static/map.js"></script>
+</body>
+</html>

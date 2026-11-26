@@ -1,0 +1,485 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:AvitoMap.App"
+        x:Class="AvitoMap.App.MainWindow"
+        Title="Карта Авито"
+        Width="1500" Height="900" MinWidth="900" MinHeight="520"
+        Background="{DynamicResource AppWindowBrush}"
+        WindowStartupLocation="Manual">
+
+    <Window.Styles>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Opacity" Value="0.6"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,1,0,6"/>
+        </Style>
+        <Style Selector="TextBlock.field">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,8,0,3"/>
+        </Style>
+        <Style Selector="TextBlock.head">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="TextBlock.glyph">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Кнопки рельса: квадратные, открытая панель — залитая акцентом. -->
+        <Style Selector=":is(Button).rail">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="6,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector=":is(Button).rail /template/ ContentPresenter">
+            <Setter Property="Transitions" Value="{x:Null}"/>
+            <Setter Property="CornerRadius" Value="7"/>
+        </Style>
+        <Style Selector="ToggleButton.rail:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SystemAccentColor}"/>
+        </Style>
+        <Style Selector="ToggleButton.rail:checked TextBlock">
+            <Setter Property="Foreground" Value="#ffffff"/>
+        </Style>
+        <Style Selector=":is(Button).rail:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1f808080"/>
+        </Style>
+        <Style Selector="ToggleButton.rail:checked:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SystemAccentColorLight1}"/>
+        </Style>
+
+        <!-- Поле поиска на карте: рамка вокруг всего — строки, лупы и воронки. -->
+        <Style Selector="TextBox.bare">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="TextBox.bare /template/ Border#PART_BorderElement">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="TextBox.bare:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="TextBox.bare:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Border.searchfield:focus-within">
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColorLight1}"/>
+        </Style>
+        <Style Selector="Button.flat">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="6,4"/>
+        </Style>
+        <Style Selector="Button.flat /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.flat:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1f808080"/>
+        </Style>
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.link /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- Плитка поиска и плитка пака. -->
+        <Style Selector="Border.tile">
+            <Setter Property="Background" Value="{DynamicResource AppOverlayBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AppLineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Border.tile:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource AppMutedBrush}"/>
+        </Style>
+        <Style Selector="Border.tile.active">
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColor}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="Border.row">
+            <Setter Property="Padding" Value="16,7"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AppLineBrush}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Border.row:pointerover">
+            <Setter Property="Background" Value="#14808080"/>
+        </Style>
+        <Style Selector="ToggleButton.segment">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0,0,0,2"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Padding" Value="4,6"/>
+            <Setter Property="Margin" Value="0,0,16,0"/>
+        </Style>
+        <Style Selector="ToggleButton.segment /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ToggleButton.segment:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+        </Style>
+        <Style Selector="ScrollBar:vertical">
+            <Setter Property="Width" Value="10"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="46,336,*,420">
+
+        <!-- Рельс -->
+        <Border Grid.Column="0" Background="{DynamicResource AppRailBrush}">
+            <DockPanel Margin="0,10">
+                <Button DockPanel.Dock="Bottom" Classes="rail" x:Name="BtnTheme" ToolTip.Tip="Светлая / тёмная тема">
+                    <TextBlock Classes="glyph" Text="&#xE793;"/>
+                </Button>
+                <StackPanel Spacing="8">
+                    <ToggleButton Classes="rail" x:Name="TabSearches" IsChecked="True" ToolTip.Tip="Поиски">
+                        <TextBlock Classes="glyph" Text="&#xE80A;"/>
+                    </ToggleButton>
+                    <ToggleButton Classes="rail" x:Name="TabFilters" ToolTip.Tip="Фильтры карты">
+                        <TextBlock Classes="glyph" Text="&#xE71C;"/>
+                    </ToggleButton>
+                    <ToggleButton Classes="rail" x:Name="TabSettings" ToolTip.Tip="Настройки: нейросеть, Telegram, прокси">
+                        <TextBlock Classes="glyph" Text="&#xE713;"/>
+                    </ToggleButton>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Левая панель -->
+        <Border Grid.Column="1" Background="{DynamicResource AppPaneBrush}"
+                BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="0,0,1,0">
+            <Panel>
+                <!-- Поиски -->
+                <DockPanel x:Name="PaneSearches" Margin="14,14,6,0">
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,8,10">
+                        <TextBlock Classes="head" Text="Поиски" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Classes="flat" x:Name="BtnScanAll" ToolTip.Tip="Собрать все поиски сейчас">
+                            <TextBlock Classes="glyph" Text="&#xE72C;" FontSize="13"/>
+                        </Button>
+                    </Grid>
+                    <TextBox DockPanel.Dock="Top" x:Name="SearchFilter" PlaceholderText="поиск по поискам" Margin="0,0,8,10"/>
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <WrapPanel x:Name="SearchTiles" ItemWidth="153" Margin="0,0,0,14"/>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <!-- Фильтры карты -->
+                <ScrollViewer x:Name="PaneFilters" IsVisible="False" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="14,14,14,20" Spacing="2">
+                        <TextBlock Classes="head" Text="Фильтры карты"/>
+                        <TextBlock Classes="hint" Text="Скрывают точки, не трогая собранное. Условия сбора — в воронке у строки поиска."/>
+
+                        <TextBlock Classes="field" Text="Время по горизонтали"/>
+                        <ComboBox x:Name="XMode" HorizontalAlignment="Stretch" SelectedIndex="0">
+                            <ComboBoxItem Content="последнее поднятие"/>
+                            <ComboBoxItem Content="публикация (оценка по номеру)"/>
+                        </ComboBox>
+
+                        <TextBlock Classes="field" x:Name="LblMapAge" Text="Не старше: без ограничения"/>
+                        <Slider x:Name="MapAge" Minimum="0" Maximum="1" Value="1" SmallChange="0.01"/>
+
+                        <TextBlock Classes="field" x:Name="LblMinRating" Text="Рейтинг продавца от: любой"/>
+                        <Slider x:Name="MinRating" Minimum="0" Maximum="5" Value="0" TickFrequency="0.1" IsSnapToTickEnabled="True"/>
+
+                        <TextBlock Classes="field" x:Name="LblMinReviews" Text="Отзывов у продавца от: любое число"/>
+                        <Slider x:Name="MinReviews" Minimum="0" Maximum="1" Value="0" SmallChange="0.01"/>
+
+                        <CheckBox x:Name="HideBumped" Content="Без поднятых" Margin="0,8,0,0"/>
+                        <CheckBox x:Name="PrivateOnly" Content="Только частники"/>
+                        <CheckBox x:Name="HidePromoted" Content="Без продвинутых"/>
+                        <CheckBox x:Name="ShowRejected" Content="Показать отсеянные поиском"/>
+                        <CheckBox x:Name="ShowZone" Content="Зона выгоды" IsChecked="True"/>
+                        <TextBlock Classes="hint" Text="Моложе суток, не поднятые и на 20%+ дешевле медианы."/>
+
+                        <TextBlock Classes="field" Text="Шкалы" FontWeight="SemiBold" Margin="0,12,0,3"/>
+                        <CheckBox x:Name="LogX" Content="Логарифмическое время" IsChecked="True"/>
+                        <CheckBox x:Name="LogY" Content="Логарифмическая цена" IsChecked="True"/>
+                        <Button x:Name="BtnResetFilters" Content="Сбросить фильтры" HorizontalAlignment="Stretch" Margin="0,14,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Настройки -->
+                <ScrollViewer x:Name="PaneSettings" IsVisible="False" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="14,14,14,20" Spacing="2">
+                        <TextBlock Classes="head" Text="Настройки"/>
+
+                        <TextBlock Text="Нейросеть для паков" FontWeight="SemiBold" Margin="0,12,0,0"/>
+                        <TextBlock Classes="hint" Text="Свой ключ: запросы идут прямо к провайдеру, платите вы ему, через нас не проходит ничего."/>
+                        <TextBlock Classes="field" Text="Провайдер"/>
+                        <ComboBox x:Name="Vendor" HorizontalAlignment="Stretch"/>
+                        <TextBlock x:Name="VendorHint" Classes="hint"/>
+                        <TextBlock Classes="field" Text="Ключ API"/>
+                        <TextBox x:Name="LlmKey" PasswordChar="•" PlaceholderText="вставьте ключ — сохранится само"/>
+                        <TextBlock Classes="field" Text="Модель"/>
+                        <TextBox x:Name="LlmModel"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                            <Button x:Name="BtnKeysPage" Content="Где взять ключ"/>
+                            <Button x:Name="BtnTestLlm" Content="Проверить"/>
+                        </StackPanel>
+                        <TextBlock x:Name="LlmTestResult" Classes="hint" Margin="0,6,0,0"/>
+
+                        <TextBlock Text="Telegram" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                        <TextBlock Classes="hint" Text="Новые объявления и снижения цены. Токен — от @BotFather, свой chat id — у @userinfobot."/>
+                        <TextBlock Classes="field" Text="Токен бота"/>
+                        <TextBox x:Name="TgToken" PasswordChar="•"/>
+                        <TextBlock Classes="field" Text="Chat id"/>
+                        <TextBox x:Name="TgChat"/>
+                        <CheckBox x:Name="NotifyFirst" Content="Слать и первый проход нового поиска"/>
+                        <TextBlock Classes="hint" Text="Обычно выключено: первый проход — это архив, а не новости."/>
+
+                        <TextBlock Text="Сбор" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                        <CheckBox x:Name="MonitorOn" Content="Проверять поиски по расписанию"/>
+                        <CheckBox x:Name="BrowserScan" Content="Собирать через встроенный браузер" IsChecked="True"/>
+                        <TextBlock Classes="hint" Text="Невидимый Edge проходит проверку Авито сам, как обычный браузер: «слишком часто» (439) бывает заметно реже, чем у запросов из программы. Чуть медленнее на страницу; окон не открывает."/>
+                        <TextBlock Classes="field" x:Name="LblInterval" Text="Проверять каждые 10 мин"/>
+                        <Slider x:Name="Interval" Minimum="2" Maximum="120" Value="10" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <TextBlock Classes="field" x:Name="LblDelay" Text="Пауза между запросами: 8 с"/>
+                        <Slider x:Name="Delay" Minimum="4" Maximum="30" Value="8" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <TextBlock Classes="hint" Text="Меньше 5 секунд — и Авито отвечает «слишком часто»."/>
+                        <TextBlock Classes="field" Text="Прокси"/>
+                        <TextBox x:Name="ProxyBox" PlaceholderText="http://user:pass@host:port"/>
+                        <TextBlock Classes="field" Text="Ссылка смены IP (мобильный прокси)"/>
+                        <TextBox x:Name="ProxyChange" PlaceholderText="https://..."/>
+                        <Button x:Name="BtnSaveSettings" Content="Сохранить сейчас" HorizontalAlignment="Stretch" Margin="0,14,0,0"/>
+                        <TextBlock x:Name="SettingsSaved" Classes="hint"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Panel>
+        </Border>
+
+        <!-- Карта -->
+        <Panel Grid.Column="2" x:Name="MapArea">
+            <app:MapView x:Name="Map"/>
+
+            <TextBlock x:Name="EmptyText" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       TextAlignment="Center" TextWrapping="Wrap" MaxWidth="460" Opacity="0.65" LineHeight="22"/>
+
+            <!-- Строка поиска лежит на карте, как во всех картах. -->
+            <Border Classes="searchfield" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Margin="18,14,0,0" Width="400"
+                    Background="{DynamicResource AppOverlayBrush}" CornerRadius="8"
+                    BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="1"
+                    BoxShadow="0 6 24 0 #50000000">
+                <!-- Слой для полоски хода сбора (SearchFill): она красит фон
+                     этого слоя, а фон самого поля остаётся под ней. -->
+                <Border x:Name="SearchField" CornerRadius="7">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                    <TextBox x:Name="Query" Classes="bare" FontSize="15" Padding="12,8"
+                             PlaceholderText="что ищем на Авито" VerticalContentAlignment="Center"/>
+                    <Button Grid.Column="1" Classes="flat" x:Name="BtnSearch" ToolTip.Tip="Найти" Width="34" Height="34">
+                        <TextBlock Classes="glyph" x:Name="SearchGlyph" Text="&#xE721;"/>
+                    </Button>
+                    <Border Grid.Column="2" Width="1" Height="20" Background="{DynamicResource AppLineBrush}" Margin="2,0"/>
+                    <Button Grid.Column="3" Classes="flat" x:Name="BtnTerms" Width="34" Height="34" Margin="0,0,4,0"
+                            ToolTip.Tip="Сколько искать, период, цена, слова">
+                        <Panel>
+                            <TextBlock Classes="glyph" Text="&#xE71C;"/>
+                            <Ellipse x:Name="TermsDot" IsVisible="False" Width="6" Height="6"
+                                     HorizontalAlignment="Right" VerticalAlignment="Top"
+                                     Fill="{DynamicResource SystemAccentColorLight1}"/>
+                        </Panel>
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                                <ScrollViewer MaxHeight="620" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Width="340" Spacing="2" Margin="4">
+                                        <TextBlock Text="Что и сколько искать" FontWeight="SemiBold"/>
+
+                                        <TextBlock Classes="field" Text="Регион — как в адресе Авито"/>
+                                        <TextBox x:Name="Region" Text="rossiya" PlaceholderText="rossiya"/>
+
+                                        <TextBlock Classes="field" Text="Сколько объявлений искать"/>
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Slider x:Name="CapSlider" Width="210" Minimum="50" Maximum="5000" Value="200"
+                                                    TickFrequency="50" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="CapLabel" Text="200 объявлений" Opacity="0.8" VerticalAlignment="Center" FontSize="12"/>
+                                        </StackPanel>
+                                        <TextBlock Classes="hint" x:Name="CapHint" Text="Считаются только новые подошедшие: отсеянное и уже собранное потолок не ест."/>
+
+                                        <TextBlock Classes="field" Text="Объявлений с одного продавца"/>
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Slider x:Name="PerSeller" Width="210" Minimum="1" Maximum="21" Value="5"
+                                                    TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="PerSellerLabel" Text="не больше 5" Opacity="0.8" VerticalAlignment="Center" FontSize="12"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="SSkipRepeats" Content="Без повторов одного продавца" IsChecked="True"/>
+                                        <TextBlock Classes="hint" Text="Тот же заголовок и цена — или выставлено разом, в пределах десяти минут: один товар в двадцати городах станет одной точкой."/>
+                                        <TextBlock Classes="hint" Text="Магазины выставляют один товар десятками объявлений. С лимитом первые страницы выдачи показывают рынок, а не ассортимент одного продавца; остальное отсеивается и потолок не ест."/>
+
+                                        <TextBlock Classes="field" x:Name="PeriodLabel" Text="Период: за всё время"/>
+                                        <app:RangeSlider x:Name="Period" Lower="0" Upper="1"/>
+                                        <TextBlock Classes="hint" Text="От сейчас и назад, по времени в выдаче. Левее периода сбор не листает вовсе — это быстрее."/>
+
+                                        <TextBlock Classes="field" x:Name="PriceLabel" Text="Цена: любая"/>
+                                        <app:RangeSlider x:Name="PriceRange" Lower="0" Upper="1"/>
+                                        <TextBlock Classes="hint" Text="Применяется на стороне Авито — лишние страницы не качаются."/>
+
+                                        <TextBlock Classes="field" Text="Обязательно в заголовке"/>
+                                        <TextBox x:Name="Include" PlaceholderText="через запятую"/>
+                                        <TextBlock Classes="field" Text="Исключить из заголовка"/>
+                                        <TextBox x:Name="Exclude" PlaceholderText="чехол, стекло"/>
+                                        <TextBlock Classes="field" Text="Исключить из заголовка и описания"/>
+                                        <TextBox x:Name="ExcludeDescription" PlaceholderText="на запчасти, icloud"/>
+
+                                        <CheckBox x:Name="SPrivateOnly" Content="Только частники" Margin="0,8,0,0"/>
+                                        <CheckBox x:Name="SSkipPromoted" Content="Без продвинутых"/>
+                                        <TextBlock Classes="hint" Text="Ссылку на выдачу Авито со всеми её фильтрами можно вставить прямо в строку поиска."/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </Grid>
+                </Border>
+            </Border>
+
+            <TextBlock x:Name="Status" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="22,64,0,0"
+                       FontSize="12" Opacity="0.7"/>
+
+            <!-- Показатель и его шкала — справа сверху, как в NicheMap. -->
+            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,22,0" Spacing="6">
+                <ComboBox x:Name="MetricPicker" HorizontalAlignment="Right" BorderThickness="0" Background="Transparent" MinWidth="180">
+                    <ComboBoxItem Content="Цена к медиане"/>
+                    <ComboBoxItem Content="Снижение цены"/>
+                    <ComboBoxItem Content="Рейтинг продавца"/>
+                    <ComboBoxItem Content="Отзывов у продавца"/>
+                    <ComboBoxItem Content="Поднятий"/>
+                    <ComboBoxItem Content="Паки"/>
+                </ComboBox>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <TextBlock x:Name="LegendLo" FontSize="11" Opacity="0.8" VerticalAlignment="Center"/>
+                    <Border x:Name="LegendBar" Width="170" Height="9" CornerRadius="2"/>
+                    <TextBlock x:Name="LegendHi" FontSize="11" Opacity="0.8" VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+
+            <Button x:Name="BtnReset" Content="Сбросить вид" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                    Margin="0,0,0,14" Padding="12,4" ToolTip.Tip="Показать всё (0)"/>
+
+            <!-- Карточка объявления над картой -->
+            <Canvas x:Name="CardLayer" IsHitTestVisible="True">
+                <Border x:Name="Card" IsVisible="False" Width="270"
+                        Background="{DynamicResource AppOverlayBrush}" CornerRadius="8"
+                        BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="1"
+                        BoxShadow="0 8 28 0 #70000000" ClipToBounds="True">
+                    <Border.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Width" Duration="0:0:0.18" Easing="CubicEaseOut"/>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+                        </Transitions>
+                    </Border.Transitions>
+                    <StackPanel>
+                        <Image x:Name="CardImage" Height="165" Stretch="UniformToFill">
+                            <Image.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Height" Duration="0:0:0.18" Easing="CubicEaseOut"/>
+                                </Transitions>
+                            </Image.Transitions>
+                        </Image>
+                        <StackPanel Margin="12,10,12,12" Spacing="3">
+                            <TextBlock x:Name="CardTitle" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock x:Name="CardPrice" FontSize="17" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="CardDelta" VerticalAlignment="Center" FontSize="12"/>
+                            </StackPanel>
+                            <TextBlock x:Name="CardWarn" Foreground="{DynamicResource AppWarningBrush}" TextWrapping="Wrap" FontSize="12"/>
+                            <TextBlock x:Name="CardWhen" TextWrapping="Wrap" FontSize="12" Opacity="0.85"/>
+                            <TextBlock x:Name="CardSeller" TextWrapping="Wrap" FontSize="12" Opacity="0.85"/>
+                            <TextBlock x:Name="CardPlace" TextWrapping="Wrap" FontSize="12" Opacity="0.85"/>
+                            <WrapPanel x:Name="CardBadges"/>
+                            <StackPanel x:Name="CardActions" Orientation="Horizontal" Spacing="16" Margin="0,4,0,0">
+                                <Button x:Name="CardMarket" Classes="link" Content="Разбор рынка →" FontWeight="SemiBold"/>
+                                <Button x:Name="CardOpen" Classes="link" Content="Открыть на Авито" FontWeight="SemiBold" Opacity="0.75"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Canvas>
+        </Panel>
+
+        <!-- Правая панель: паки и объявления -->
+        <Border Grid.Column="3" Background="{DynamicResource AppPaneBrush}"
+                BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="1,0,0,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="18,14,18,0" Spacing="10">
+                    <Button x:Name="BtnPacks" Classes="flat" HorizontalAlignment="Center" Padding="12,6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock x:Name="PacksGlyph" Classes="glyph" Text="&#xE768;" Foreground="#4cc26e" FontSize="16"/>
+                            <TextBlock x:Name="PacksLabel" Text="Разложить на паки" FontSize="16" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+                    <StackPanel Orientation="Horizontal">
+                        <ToggleButton Classes="segment" x:Name="SegPacks" Content="Паки" IsChecked="True"/>
+                        <ToggleButton Classes="segment" x:Name="SegAds" Content="Объявления"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" x:Name="ModelLabel" Margin="18,8,18,12" FontSize="12" Opacity="0.55"/>
+                <Panel>
+                    <ScrollViewer x:Name="PacksView" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="18,4,18,16" Spacing="10">
+                            <TextBlock x:Name="PacksSummary" TextWrapping="Wrap" Opacity="0.85" LineHeight="19"/>
+                            <StackPanel x:Name="PackCards" Spacing="10"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <DockPanel x:Name="AdsView" IsVisible="False">
+                        <StackPanel DockPanel.Dock="Top" Margin="18,2,18,8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock x:Name="AdsTitle" FontWeight="SemiBold" FontSize="15"/>
+                                <Button Grid.Column="1" x:Name="BtnClearPick" Classes="link" Content="сбросить" IsVisible="False"/>
+                            </Grid>
+                            <TextBlock x:Name="Stats" FontSize="12" Opacity="0.65" TextWrapping="Wrap" LineHeight="18" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <ScrollViewer x:Name="AdsScroll" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="AdRows"/>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Panel>
+            </DockPanel>
+        </Border>
+
+        <!-- Разбор рынка: въезжает справа поверх карты и правой панели, как
+             лист ниши в NicheMap. Внутри окна, не вкладкой и не окном. -->
+        <Panel x:Name="SheetHost" Grid.Column="2" Grid.ColumnSpan="2" IsVisible="False">
+            <Border x:Name="SheetBackdrop" Background="#7a000000">
+                <Border.Transitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                    </Transitions>
+                </Border.Transitions>
+            </Border>
+            <Border x:Name="SheetFrame" Margin="56,0,0,0" Background="{DynamicResource AppPaneBrush}"
+                    BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="1,0,0,0"
+                    BoxShadow="-12 0 40 0 #60000000">
+                <Border.Transitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.22"/>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.26" Easing="CubicEaseOut"/>
+                    </Transitions>
+                </Border.Transitions>
+                <ScrollViewer x:Name="SheetScroll" HorizontalScrollBarVisibility="Disabled"/>
+            </Border>
+        </Panel>
+    </Grid>
+</Window>

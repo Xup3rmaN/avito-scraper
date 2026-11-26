@@ -1,0 +1,30 @@
+# Скопируйте в config.toml и поправьте под себя.
+
+[settings]
+db = "avito.db"
+interval_minutes = 10            # как часто проходить по всем поискам (±15%)
+request_delay = [6, 12]          # пауза между запросами к Авито, секунды
+# proxy = "http://user:pass@host:port"
+# proxy_change_url = "https://..."  # ссылка мобильного прокси «сменить IP»
+# telegram_token = "123456:ABC..."  # от @BotFather
+# telegram_chat_id = "123456789"    # свой id можно узнать у @userinfobot
+notify_first_scan = false        # первый проход нового поиска — архив, не новости
+port = 8790
+
+[[search]]
+name = "iPhone 13"
+query = "iphone 13"
+min_price = 15000
+max_price = 40000
+include = ["iphone 13"]          # все слова должны быть в заголовке
+exclude = ["чехол", "стекло", "pro max", "mini"]   # не должно быть в заголовке
+exclude_description = ["на запчасти", "icloud", "копия"]  # ни в заголовке, ни в описании
+private_only = false
+skip_promoted = false
+price_drop_percent = 5           # сообщить снова, если подешевело на 5%+
+
+# Можно вставить ссылку на выдачу Авито со всеми её фильтрами:
+# [[search]]
+# name = "Велосипеды Stels"
+# url = "https://www.avito.ru/rossiya/velosipedy?q=stels"
+# pages = 3

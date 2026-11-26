@@ -1,0 +1,67 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AvitoMap.App.App"
+             RequestedThemeVariant="Dark">
+
+    <!-- Палитры — из NicheMap (App.axaml): тёмная по умолчанию, светлая
+         «бумажная». Акцент #3a9ae8 и его ступени заданы и для кистей самого
+         Fluent, иначе отмеченный флажок и выбранная строка остались бы
+         системно-синими. -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppWindowBrush" Color="#f4ecd8"/>
+                    <SolidColorBrush x:Key="AppPaneBrush" Color="#efe6d0"/>
+                    <SolidColorBrush x:Key="AppRailBrush" Color="#e9dfc7"/>
+                    <SolidColorBrush x:Key="AppOverlayBrush" Color="#fbf6ea"/>
+                    <SolidColorBrush x:Key="AppLineBrush" Color="#ddd2b8"/>
+                    <SolidColorBrush x:Key="AppMutedBrush" Color="#8a7d6a"/>
+                    <SolidColorBrush x:Key="AppCheapBrush" Color="#1f7a43"/>
+                    <SolidColorBrush x:Key="AppDearBrush" Color="#d76f4a"/>
+                    <Color x:Key="SystemAccentColor">#3a9ae8</Color>
+                    <Color x:Key="SystemAccentColorLight1">#57abee</Color>
+                    <Color x:Key="SystemAccentColorLight2">#7dbef2</Color>
+                    <Color x:Key="SystemAccentColorLight3">#a9d6f7</Color>
+                    <Color x:Key="SystemAccentColorDark1">#2b82cc</Color>
+                    <Color x:Key="SystemAccentColorDark2">#1f68a8</Color>
+                    <Color x:Key="SystemAccentColorDark3">#164f80</Color>
+                    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#3a9ae8"/>
+                    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#2b82cc"/>
+                    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#1f68a8"/>
+                    <SolidColorBrush x:Key="AppWarningBrush" Color="#c0392b"/>
+                    <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#1f68a8"/>
+                    <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#0078d4"/>
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppWindowBrush" Color="#1f1f1f"/>
+                    <SolidColorBrush x:Key="AppPaneBrush" Color="#252526"/>
+                    <SolidColorBrush x:Key="AppRailBrush" Color="#2d2d30"/>
+                    <SolidColorBrush x:Key="AppOverlayBrush" Color="#2a2a2b"/>
+                    <SolidColorBrush x:Key="AppLineBrush" Color="#38383c"/>
+                    <SolidColorBrush x:Key="AppMutedBrush" Color="#8a8a8a"/>
+                    <SolidColorBrush x:Key="AppCheapBrush" Color="#6fce93"/>
+                    <SolidColorBrush x:Key="AppDearBrush" Color="#dd7351"/>
+                    <Color x:Key="SystemAccentColor">#4aa8f0</Color>
+                    <Color x:Key="SystemAccentColorLight1">#68b8f4</Color>
+                    <Color x:Key="SystemAccentColorLight2">#8bc9f7</Color>
+                    <Color x:Key="SystemAccentColorLight3">#b0dbfa</Color>
+                    <Color x:Key="SystemAccentColorDark1">#3690d4</Color>
+                    <Color x:Key="SystemAccentColorDark2">#2b7ab8</Color>
+                    <Color x:Key="SystemAccentColorDark3">#1f6094</Color>
+                    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#4aa8f0"/>
+                    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#3a9ae8"/>
+                    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#2b82cc"/>
+                    <SolidColorBrush x:Key="AppWarningBrush" Color="#e8685a"/>
+                    <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#68b8f4"/>
+                    <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#3a96dd"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+    </Application.Styles>
+</Application>
